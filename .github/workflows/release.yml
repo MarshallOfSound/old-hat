@@ -90,7 +90,19 @@ jobs:
       - name: Sign
         env:
           IDENTITY: ${{ steps.kms.outputs.identity }}
-        run: tools/sign.sh "build/Old Hat.app" "$IDENTITY"
+          APP_PROFILE_BASE64: ${{ secrets.APP_PROFILE }}
+          BLOCKER_PROFILE_BASE64: ${{ secrets.BLOCKER_PROFILE }}
+        run: |
+          # Optional: see tools/sign.sh.
+          if [ -n "$APP_PROFILE_BASE64" ]; then
+            export APP_PROFILE="$RUNNER_TEMP/app.provisionprofile"
+            printf %s "$APP_PROFILE_BASE64" | base64 -d > "$APP_PROFILE"
+          fi
+          if [ -n "$BLOCKER_PROFILE_BASE64" ]; then
+            export BLOCKER_PROFILE="$RUNNER_TEMP/blocker.provisionprofile"
+            printf %s "$BLOCKER_PROFILE_BASE64" | base64 -d > "$BLOCKER_PROFILE"
+          fi
+          tools/sign.sh "build/Old Hat.app" "$IDENTITY"
 
       - name: Notarize
         env:

@@ -6,7 +6,11 @@ let package = Package(
     platforms: [.macOS("26.0")],
     targets: [
         .target(name: "OldHatCore"),
-        .executableTarget(name: "OldHat", dependencies: ["OldHatCore"]),
+        .target(name: "LaunchRules"),
+        .executableTarget(name: "OldHat", dependencies: ["OldHatCore", "LaunchRules"]),
+        .executableTarget(name: "OldHatBlocker", dependencies: ["LaunchRules"],
+                          linkerSettings: [.linkedLibrary("EndpointSecurity"), .linkedLibrary("bsm")]),
         .testTarget(name: "OldHatCoreTests", dependencies: ["OldHatCore"]),
+        .testTarget(name: "LaunchRulesTests", dependencies: ["LaunchRules"]),
     ]
 )

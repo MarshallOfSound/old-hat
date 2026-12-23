@@ -11,6 +11,7 @@ struct Settings: Codable, Equatable {
     var paused = false
     var automaticUpdates = true // Old Hat's own
     var betaUpdates = false
+    var blockBeforeOpening = false
 }
 
 extension Settings {
@@ -21,6 +22,7 @@ extension Settings {
         func read<T: Decodable>(_ key: CodingKeys, _ path: WritableKeyPath<Settings, T>) throws { if let v = try c.decodeIfPresent(T.self, forKey: key) { self[keyPath: path] = v } }
         try read(.policy, \.policy); try read(.overrides, \.overrides); try read(.checkHours, \.checkHours); try read(.useRegistry, \.useRegistry)
         try read(.paused, \.paused); try read(.automaticUpdates, \.automaticUpdates); try read(.betaUpdates, \.betaUpdates)
+        try read(.blockBeforeOpening, \.blockBeforeOpening)
     }
 }
 
@@ -51,10 +53,12 @@ final class AppModel: ObservableObject {
             guard loaded, settings != oldValue else { return }
             save()
             if settings.useRegistry != oldValue.useRegistry { Task { await checkAll() } }
+            if settings.blockBeforeOpening != oldValue.blockBeforeOpening { settings.blockBeforeOpening ? blocker.turnOn() : blocker.turnOff() }
         }
     }
 
     private(set) lazy var updater = SelfUpdater(model: self)
+    private(set) lazy var blocker = LaunchBlocker(model: self)
     private(set) var checker = UpdateChecker(catalog: UpdateChecker.loadCatalog())
     private var notified: [String: String] = [:]
     private var loaded = false
@@ -87,6 +91,7 @@ final class AppModel: ObservableObject {
 
     func start() {
         updater.start()
+        blocker.start()
         Task { await checkAll() }
         timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.tick() }
@@ -126,6 +131,20 @@ final class AppModel: ObservableObject {
     }
     func isBlocked(_ app: InstalledApp) -> Bool {
         !settings.paused && shouldBlock(status(app), mode: mode(app.id), passUntil: passes[app.id]?.until, now: Date())
+    }
+
+    struct Blockable: Sendable { var app: InstalledApp, deadline: Date, passUntil: Date? }
+    /// Every app with a deadline, passed or not: the extension applies each one on time by itself.
+    func blockable() -> [Blockable] {
+        guard !settings.paused else { return [] }
+        return apps.compactMap { a in
+            guard !a.isSystem, mode(a.id) == .block, let deadline = status(a).deadline else { return nil }
+            return Blockable(app: a, deadline: deadline, passUntil: passes[a.id]?.until)
+        }
+    }
+    /// Opens an app once the extension knows it's allowed to.
+    func open(_ app: InstalledApp) {
+        Task { await blocker.sync(); _ = try? await NSWorkspace.shared.openApplication(at: app.url, configuration: .init()) }
     }
 
     // MARK: Checking
@@ -258,7 +277,7 @@ final class AppModel: ObservableObject {
         case .install, .package: install(app)
         case .open:
             if isBlocked(app) { grantPass(app.id) }
-            NSWorkspace.shared.openApplication(at: app.url, configuration: .init())
+            open(app)
         case .store, .page: openUpdatePage(app)
         case .system: NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Software-Update-Settings.extension")!)
         case nil: break
@@ -327,6 +346,7 @@ final class AppModel: ObservableObject {
             if !running(app).isEmpty { return }
             try? await Task.sleep(for: .milliseconds(500))
         }
+        await blocker.sync()
         if running(app).isEmpty { _ = try? await NSWorkspace.shared.openApplication(at: app.url, configuration: .init()) }
     }
 

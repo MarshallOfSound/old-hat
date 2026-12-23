@@ -12,7 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var titleUpdates: AnyCancellable?
 
     func applicationDidFinishLaunching(_: Notification) {
-        // OLDHAT_DEMO=settings|app|macos|dialog|update|verify shows one surface for design checks, without enforcing.
+        // OLDHAT_DEMO=settings|blocker|app|macos|dialog|update|verify shows one surface for design checks, without enforcing.
         if let demo = ProcessInfo.processInfo.environment["OLDHAT_DEMO"] { return runDemo(demo) }
         enforcer.start()
         Self.model.start()
@@ -59,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 let u = Self.model.updater
                 await u.check(); print("found:", u.available?.version.description ?? "nothing", u.state)
                 await u.install(); print("after install:", u.state); exit(0)
+            case "blocker": Self.model.blocker.preview(.needsApproval); openSettings(.policy)
             case "macos": openSettings(.app(InstalledApp.systemID))
             case "app": openSettings(first.map { .app($0.id) } ?? .policy)
             default: openSettings(.policy)

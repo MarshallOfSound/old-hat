@@ -21,10 +21,12 @@ struct Installer {
     /// Apps we can safely replace by swapping the bundle.
     static func canReplace(_ app: InstalledApp) -> Bool {
         let fm = FileManager.default
+        // Old Hat brings its own extension up to date the next time it opens.
+        let isSelf = app.id == Bundle.main.bundleIdentifier
         // Their extensions and helpers are managed by the app's own installer.
         let managed = ["Contents/Library/SystemExtensions", "Contents/Library/LaunchDaemons"]
             .contains { fm.fileExists(atPath: app.url.appending(path: $0).path) }
-        return !app.isStoreApp && !app.isLauncher && !managed && fm.isWritableFile(atPath: app.url.deletingLastPathComponent().path)
+        return !app.isStoreApp && !app.isLauncher && (isSelf || !managed) && fm.isWritableFile(atPath: app.url.deletingLastPathComponent().path)
             && (try? fm.attributesOfItem(atPath: app.url.path)[.ownerAccountID] as? UInt32) == getuid()
     }
 

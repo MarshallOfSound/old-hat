@@ -364,6 +364,7 @@ struct PolicyPane: View {
                     Text("Pause blocking")
                     Text("Every app opens normally until you turn this off.")
                 }
+                if LaunchBlocker.isIncluded || ProcessInfo.processInfo.environment["OLDHAT_DEMO"] != nil { BlockerRow(model: model, blocker: model.blocker) }
             } footer: {
                 Footnote("The clock starts with the first update you miss, and later updates don't restart it. Apps that are already open aren't closed.")
             }
@@ -379,7 +380,7 @@ struct PolicyPane: View {
             Section {
                 Toggle(isOn: Binding(get: { model.opensAtLogin }, set: { model.opensAtLogin = $0 })) {
                     Text("Open at login")
-                    Text("Old Hat can only block apps while it's running.")
+                    Text(model.settings.blockBeforeOpening ? "Needed to check for updates and explain what's blocked." : "Old Hat can only block apps while it's running.")
                 }
             } footer: { Footnote("Knows where to find updates for \(model.checker.catalog.count.formatted()) apps.") }
             SelfUpdateSection(model: model, updater: model.updater)
@@ -394,6 +395,31 @@ struct PolicyPane: View {
             Text(label).font(.callout).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity).accessibilityElement(children: .combine)
+    }
+}
+
+/// The switch for stopping apps before they open, and whatever macOS still needs from you.
+private struct BlockerRow: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var blocker: LaunchBlocker
+
+    var body: some View {
+        Toggle(isOn: $model.settings.blockBeforeOpening) {
+            Text("Stop apps before they open")
+            Text("Otherwise a blocked app may appear for a moment before it's closed. Works even when Old Hat isn't running.")
+        }
+        switch blocker.state {
+        case .off, .on: EmptyView()
+        case .starting: LabeledContent("Turning on…") { ProgressView().controlSize(.small) }
+        case .needsApproval: step("Allow Old Hat's extension", "In System Settings, turn on Old Hat under Endpoint Security Extensions.")
+        case .needsDiskAccess: step("Give it Full Disk Access", "macOS requires this for anything that can stop apps opening. Old Hat doesn't read your files.")
+        case .failed(let why):
+            LabeledContent { Button("Try Again") { blocker.turnOn() } } label: { Text("Couldn't turn this on"); Text(why) }
+        }
+    }
+
+    private func step(_ title: String, _ detail: String) -> some View {
+        LabeledContent { Button("Open Settings") { blocker.openApprovalSettings() } } label: { Text(title); Text(detail) }
     }
 }
 

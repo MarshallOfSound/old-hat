@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>app.oldhat.mac.blocker</string>
+<key>CFBundleName</key><string>Old Hat Blocker</string>
+<key>CFBundleDisplayName</key><string>Old Hat</string>
+<key>CFBundleExecutable</key><string>app.oldhat.mac.blocker</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundlePackageType</key><string>SYSX</string>
+<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+<key>CFBundleShortVersionString</key><string>0.0.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>26.0</string>
+<key>NSSystemExtensionUsageDescription</key><string>Stops apps that are past their update deadline before they open.</string>
+</dict></plist>
