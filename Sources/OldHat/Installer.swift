@@ -31,7 +31,6 @@ struct Installer {
     let app: InstalledApp
     let download: URL
     var knownTeams: [String] = [] // from the app list; empty when it doesn't say
-    var expected: String? // the exact version we asked for, when that's known
     var report: @Sendable (Phase) -> Void
 
     /// Returns nil once the app is replaced, or a verified installer package for the user to open.
@@ -167,9 +166,7 @@ struct Installer {
     private func verify(_ new: URL) async throws {
         guard let i = Self.info(new) else { throw Failure.message("The download is damaged.") }
         let v = InstalledVersion(short: i["CFBundleShortVersionString"] as? String ?? "", build: i["CFBundleVersion"] as? String ?? "")
-        if let expected {
-            guard v.short == expected else { throw Failure.message("The download is version \(v.display), not \(expected).") }
-        } else if compare(app.version, to: v.display, build: v.build) != .outdated { throw Failure.message("The download is version \(v.display), which isn't newer than yours.") }
+        if compare(app.version, to: v.display, build: v.build) != .outdated { throw Failure.message("The download is version \(v.display), which isn't newer than yours.") }
         if let need = (i["LSMinimumSystemVersion"] as? String).flatMap(Version.init) {
             let o = ProcessInfo.processInfo.operatingSystemVersion
             guard Version.compare(need.parts, [o.majorVersion, o.minorVersion, o.patchVersion]) <= 0 else {

@@ -150,11 +150,11 @@ final class CoreTests: XCTestCase {
     }
 
     func testSelfUpdateChoice() throws {
-        func item(_ tag: String, pre: Bool = false, draft: Bool = false, repo: String = "o/r", file: String = "OldHat.zip") -> String {
+        func item(_ tag: String, pre: Bool = false, draft: Bool = false, repo: String = "o/r", file: String = "update.json") -> String {
             #"{"tag_name":"\#(tag)","draft":\#(draft),"prerelease":\#(pre),"assets":[{"name":"\#(file)","browser_download_url":"https://github.com/\#(repo)/releases/download/\#(tag)/\#(file)"}]}"#
         }
         func pick(_ items: [String], from: String, betas: Bool = false) throws -> String? {
-            try SelfUpdate.newest(in: Data("[\(items.joined(separator: ","))]".utf8), repository: "o/r", after: ReleaseNumber(from)!, betas: betas)?.version.description
+            try SelfUpdate.newest(in: Data("[\(items.joined(separator: ","))]".utf8), downloads: "https://github.com/o/r/releases/download/", after: ReleaseNumber(from)!, betas: betas)?.version.description
         }
         let all = [item("v1.1.0-beta.1", pre: true), item("v1.0.1"), item("v1.0.0"), item("v9.0.0", draft: true), item("nightly")]
         XCTAssertEqual(try pick(all, from: "1.0.0"), "1.0.1")
@@ -163,6 +163,6 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(try pick(all, from: "1.1.0-beta.1"), "leaving the beta never downgrades")
         XCTAssertEqual(try pick([item("v1.1.0")], from: "1.1.0-beta.1"), "1.1.0", "a beta moves on to the finished version")
         XCTAssertNil(try pick([item("v2.0.0", repo: "evil/r")], from: "1.0.0"), "another repository's file")
-        XCTAssertNil(try pick([item("v2.0.0", file: "OldHat.zip.sha256")], from: "1.0.0"), "no app attached yet")
+        XCTAssertNil(try pick([item("v2.0.0", file: "OldHat.zip")], from: "1.0.0"), "nothing for Squirrel to read")
     }
 }

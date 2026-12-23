@@ -27,16 +27,16 @@ struct InstalledApp: Identifiable, Equatable {
     var icon: NSImage { NSWorkspace.shared.icon(forFile: url.path) }
 
     /// Reads Info.plist from disk every time: Bundle caches it, which would hide an in-place update.
-    static func read(_ url: URL, copies known: [String: [String]]? = nil, includingSelf: Bool = false) -> InstalledApp? {
+    static func read(_ url: URL, copies known: [String: [String]]? = nil) -> InstalledApp? {
         guard url.pathExtension == "app",
               let info = NSDictionary(contentsOf: url.appending(path: "Contents/Info.plist")),
               let id = info["CFBundleIdentifier"] as? String else { return nil }
         let store = FileManager.default.fileExists(atPath: url.appending(path: "Contents/_MASReceipt/receipt").path)
         // Apple's own non-Store apps (Safari, Terminal...) update with macOS, not on their own.
-        if (id == Bundle.main.bundleIdentifier && !includingSelf) || (id.hasPrefix("com.apple.") && !store) { return nil }
+        if id == Bundle.main.bundleIdentifier || (id.hasPrefix("com.apple.") && !store) { return nil }
         if info["CrAppModeShortcutID"] != nil { return nil } // Chrome web-app shortcut; Chrome itself is what updates
         let feed = (info["SUFeedURL"] as? String)?.trimmingCharacters(in: .whitespaces)
-        let copies = isManagedCopy(url) || includingSelf ? [] : (known ?? managedCopies(of: id))[id] ?? []
+        let copies = isManagedCopy(url) ? [] : (known ?? managedCopies(of: id))[id] ?? []
         return InstalledApp(
             bundleID: id,
             name: FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: ""),

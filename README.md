@@ -4,7 +4,7 @@
 
 A menu bar app that gives your Mac's apps a deadline to update, then stops them opening until they do.
 
-**[Download](../../releases/latest/download/OldHat.zip)** · macOS 26 or later · Apple silicon
+**[Download the beta](../../releases)** · macOS 26 or later · Apple silicon
 
 Unzip it, move it to Applications and open it. It keeps itself up to date.
 
@@ -68,8 +68,13 @@ a flat `AppIcon.svg`.
 Push a tag on `main`: `v1.2.0` for everyone, or `v1.2.0-beta.1` for people who turned on **Get beta versions**.
 `.github/workflows/release.yml` tests and builds it, waits for approval, then signs, notarizes and publishes it.
 
-Old Hat checks this repository's releases every four hours. It installs a new one only if it's newer, notarized
-and signed by the same developer, and reopens itself when no window is open.
+Old Hat checks this repository's releases every four hours and picks the newest. [Squirrel.Mac](https://github.com/Squirrel/Squirrel.Mac)
+then downloads it, using the `update.json` attached to the release, and checks that it's signed by the same
+developer. When no window is open and no app is being updated, Old Hat quits, Squirrel swaps in the new version
+and opens it again.
+
+Squirrel.Mac is built from pinned source by `tools/build-squirrel.sh`. Builds made without it work, but don't
+update themselves. `tools/test-update.sh` runs a real update between two test builds.
 
 The workflow needs a `release` environment with these secrets: `SIGNING_CERTIFICATE`, `KMS_KEY_VERSION`,
 `WORKLOAD_IDENTITY_PROVIDER` and `NOTARY_SECRET`. To make a signed build without publishing, see `tools/release.sh`.
