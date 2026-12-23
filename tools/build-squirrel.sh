@@ -29,7 +29,11 @@ gclient sync --no-history --shallow
 ARGS='is_debug=false target_cpu="arm64"'
 if [ "$(xcrun --sdk macosx --show-sdk-version | cut -d. -f1)" -ge 27 ]; then
   for sdk in /Library/Developer/CommandLineTools/SDKs/MacOSX26.*.sdk; do
-    [ ! -d "$sdk" ] || ARGS="is_debug=false target_cpu=\"arm64\" mac_sdk_path=\"$sdk\""
+    [ -d "$sdk" ] || continue
+    # GN reads the SDK's files as build inputs, which have to be inside the output folder.
+    mkdir -p out/Release/sdk
+    ln -sfn "$sdk" out/Release/sdk/MacOSX26.sdk
+    ARGS='is_debug=false target_cpu="arm64" mac_sdk_path="//out/Release/sdk/MacOSX26.sdk"'
   done
 fi
 buildtools/mac/gn gen out/Release --args="$ARGS"
