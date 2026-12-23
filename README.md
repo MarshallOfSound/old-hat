@@ -2,97 +2,22 @@
 
 # Old Hat
 
-A menu bar app that gives your Mac's apps a deadline to update, then stops them opening until they do.
+Old Hat is a free Mac menu bar app that checks your apps for updates and gives each update a deadline. It's 3 days unless you change it, for all apps or just one.
 
-**[Download the beta](../../releases)** · macOS 26 or later · Apple silicon
+## How it works
 
-Unzip it, move it to Applications and open it. It keeps itself up to date.
+After the deadline, Old Hat closes the app right after you open it and shows a window for updating it. For many apps, one button does everything. Others you update in the App Store, in the app's own updater or from a download page.
 
-## How it finds updates
+Apps that are already open are left alone. You can still open a blocked app for 15 minutes, up to three times a day. If you'd rather not have apps blocked, you can get reminders instead. For macOS updates, it can only remind you.
 
-Sources are tried in order:
+## Install
 
-1. A custom address you set for the app
-2. Mac App Store lookup, for App Store apps
-3. The update feed declared inside the app (Sparkle `SUFeedURL`, electron-builder `app-update.yml`)
-4. `Resources/Sources.json`: the vendor's own appcast, JSON, manifest, download redirect or GitHub releases
-5. The Homebrew registry's public JSON, for apps with no usable vendor feed (can be turned off)
+You need macOS 26 or later and a Mac with Apple silicon.
 
-Homebrew is never run and never installs anything.
+1. [**Download the beta**](../../releases) zip and unzip it.
+2. Move Old Hat to Applications and open it.
+3. Turn on "Open at login" in Settings, because it only works while it's running.
 
-## macOS
+No account is needed, and Old Hat keeps itself up to date. There's more at [oldhat.app](https://oldhat.app). If something goes wrong, please [report a bug](../../issues).
 
-macOS is listed like an app, using the [SOFA](https://sofa.macadmins.io) feed. It follows your deadline but can
-only remind you. Only updates within your current major version count.
-
-## Rules
-
-- The clock starts at the oldest update you've missed, so frequent releases don't reset it.
-- It never starts before Old Hat first saw the app, so installing Old Hat locks nothing immediately.
-- Unclear version comparisons, betas and failed checks never cause a block.
-- Apps already open when a deadline passes are left alone.
-- A blocked app can be opened for 15 minutes to update itself, three times a day.
-
-## Updating
-
-**Update** downloads the vendor's latest version and swaps it in. A download is installed only if its
-signature is intact, it satisfies the installed app's own designated requirement and Team ID, Gatekeeper
-accepts it, and it's newer. The old version goes to the Trash. Running apps are asked to quit first, never
-forced.
-
-Apps that come as a `.pkg`, are system-owned, or have system extensions or daemons (Santa) can't be swapped.
-Old Hat downloads their installer and checks that it's notarized and carries the app's Team ID. One
-approval in macOS's administrator prompt (Touch ID or password) then installs it with no windows: a root script
-copies the package out of reach, repeats the checks, and runs Apple's `installer`. Builds without a Developer ID
-signature get a malware warning in that prompt, so they use `sudo` if its Touch ID support is on.
-Otherwise, or if it needs a restart, it opens in macOS's Installer for you to approve. App Store apps and apps with their own launcher (Discord) are sent to
-their own updater, and anything without a usable download to its download page.
-
-## Limits
-
-- Launches are stopped by ending the process as it starts. A true pre-launch veto needs Apple's
-  Endpoint Security entitlement. Quitting Old Hat turns enforcement off.
-- Command-line tools aren't covered.
-
-## Building
-
-    ./build.sh            # needs Xcode 26 or later; produces "build/Old Hat.app"
-    swift test
-    "build/Old Hat.app/Contents/MacOS/OldHat" --check   # print every app's status
-
-The icon is drawn in `tools/make_icon.py`, which writes the layered `AppIcon.icon` (open it in Icon Composer) and
-a flat `AppIcon.svg`.
-
-## Releasing
-
-Push a tag on `main`: `v1.2.0` for everyone, or `v1.2.0-beta.1` for people who turned on **Get beta versions**.
-`.github/workflows/release.yml` tests and builds it, waits for approval, then signs, notarizes and publishes it.
-
-Old Hat checks this repository's releases every four hours and picks the newest. [Squirrel.Mac](https://github.com/Squirrel/Squirrel.Mac)
-then downloads it, using the `update.json` attached to the release, and checks that it's signed by the same
-developer. When no window is open and no app is being updated, Old Hat quits, Squirrel swaps in the new version
-and opens it again.
-
-Squirrel.Mac is built from pinned source by `tools/build-squirrel.sh`. Builds made without it work, but don't
-update themselves. `tools/test-update.sh` runs a real update between two test builds.
-
-The workflow needs a `release` environment with these secrets: `SIGNING_CERTIFICATE`, `KMS_KEY_VERSION`,
-`WORKLOAD_IDENTITY_PROVIDER` and `NOTARY_SECRET`. To make a signed build without publishing, see `tools/release.sh`.
-
-## Refreshing Sources.json
-
-    tools/build_sources.py CASK_JSON CASK_CHECKOUT Resources/Sources.json
-
-`CASK_JSON` is https://formulae.brew.sh/api/cask.json and `CASK_CHECKOUT` is a clone of
-Homebrew/homebrew-cask. Vendor feeds are kept only if their live answer matches the known current
-version; GitHub entries are matched by tag format instead. Hand-written entries are in `tools/curated.json`.
-
-    tools/installomator.py LABELS_DIR Resources/Sources.json
-
-Run this second. It reads (never runs) the labels in Installomator's `fragments/labels` and adds developer Team
-IDs, missing links and GitHub-hosted apps. A label is used only when it clearly describes the same vendor. If an
-installed app's Team ID isn't one of those listed, Old Hat won't update it automatically.
-
-## License
-
-MIT. The app list is derived from homebrew-cask and Installomator; see `THIRD_PARTY_NOTICES`.
+To build it or see how it works, read [CONTRIBUTING.md](CONTRIBUTING.md).
