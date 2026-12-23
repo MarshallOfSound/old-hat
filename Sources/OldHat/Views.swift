@@ -405,9 +405,9 @@ struct SelfUpdateSection: View {
         Section("Old Hat") {
             LabeledContent {
                 switch updater.state {
-                case .checking, .working: ProgressView().controlSize(.small)
+                case .checking, .downloading: ProgressView().controlSize(.small)
                 default:
-                    if updater.repository == nil { EmptyView() }
+                    if updater.source == nil { EmptyView() }
                     else if updater.available != nil { Button("Update and Reopen") { Task { await updater.install() } } }
                     else { Button("Check Now") { Task { await updater.check() } } }
                 }
@@ -415,7 +415,7 @@ struct SelfUpdateSection: View {
                 Text("Version \(updater.version)")
                 Text(status)
             }
-            if updater.repository != nil {
+            if updater.source != nil {
                 Toggle("Update Old Hat automatically", isOn: $model.settings.automaticUpdates)
                 Toggle(isOn: $model.settings.betaUpdates) {
                     Text("Get beta versions")
@@ -429,11 +429,12 @@ struct SelfUpdateSection: View {
     private var status: String {
         switch updater.state {
         case .checking: "Checking for updates…"
-        case .working(let p): progressText(p)
+        case .downloading: "Downloading the new version…"
+        case .ready: model.phases.isEmpty ? "Version \(updater.available?.version.description ?? "") installs when Old Hat next closes." : "Version \(updater.available?.version.description ?? "") installs once your apps have finished updating."
         case .failed(let why): why
         case .idle:
             if let v = updater.available?.version { "Version \(v) is ready to install." }
-            else if updater.repository == nil { "This is a development build, so it doesn't update itself." }
+            else if updater.source == nil { "This is a development build, so it doesn't update itself." }
             else if updater.lastChecked == nil { "Not checked yet." } else { "Up to date." }
         }
     }

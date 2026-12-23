@@ -25,6 +25,9 @@ jobs:
       - name: Test
         run: swift test
 
+      - name: Build the updater (Squirrel.Mac)
+        run: tools/build-squirrel.sh "$PWD/.build/squirrel"
+
       - name: Build
         run: ./build.sh
 
@@ -37,4 +40,4 @@ jobs:
       - name: Look for personal paths
         run: |
           if git grep -nIE '/Users/[A-Za-z0-9._-]+/' -- ':!.github/workflows/ci.yml'; then exit 1; fi
-          if strings -a "build/Old Hat.app/Contents/MacOS/OldHat" | grep -F '/Users/'; then exit 1; fi
+          if find "build/Old Hat.app/Contents/"{MacOS,Frameworks} -type f -exec strings -a {} + | grep -F "$HOME"; then exit 1; fi

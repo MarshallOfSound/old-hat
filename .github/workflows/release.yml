@@ -43,6 +43,10 @@ jobs:
       - name: Test
         run: swift test
 
+      # From pinned source every time; nothing is taken from a cache.
+      - name: Build the updater (Squirrel.Mac)
+        run: tools/build-squirrel.sh "$PWD/.build/squirrel"
+
       # Only released builds are told which repository to update themselves from.
       - name: Build (ad hoc signature)
         run: VERSION="${TAG#v}" BUILD="$GITHUB_RUN_NUMBER" REPOSITORY="$GITHUB_REPOSITORY" ./build.sh
@@ -105,6 +109,7 @@ jobs:
         run: |
           ditto -c -k --keepParent "build/Old Hat.app" OldHat.zip
           shasum -a 256 OldHat.zip | tee OldHat.zip.sha256
+          tools/update_feed.py "${TAG#v}" OldHat.zip "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/OldHat.zip" | tee update.json
 
       # Installed copies find this through GitHub's list of releases. They install it only if it's newer
       # and carries the same Developer ID as the copy that's running.
@@ -113,4 +118,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           case "$TAG" in *-*) KIND=(--prerelease --latest=false);; *) KIND=(--latest);; esac
-          gh release create "$TAG" --verify-tag --generate-notes --title "Old Hat ${TAG#v}" "${KIND[@]}" OldHat.zip OldHat.zip.sha256
+          gh release create "$TAG" --verify-tag --generate-notes --title "Old Hat ${TAG#v}" "${KIND[@]}" OldHat.zip OldHat.zip.sha256 update.json

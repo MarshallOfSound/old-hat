@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func runDemo(_ what: String) {
         Task { @MainActor in
-            if !["verify", "approve", "reopen", "self"].contains(what) { await Self.model.checkAll() }
+            if !["verify", "approve", "reopen"].contains(what) { await Self.model.checkAll() }
             let first = Self.model.outdated.first
             switch what {
             case "dialog": if let first { enforcer.show(first) }
@@ -55,10 +55,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             case "reopen": // opens OLDHAT_OLD the way Old Hat does after installing its package
                 if let app = InstalledApp.read(URL(filePath: ProcessInfo.processInfo.environment["OLDHAT_OLD"] ?? "")) { await Self.model.reopen(app, afterPackage: true) }
                 exit(0)
-            case "self": // checks for, then tries to install, a new version of this copy
-                let u = Self.model.updater
-                await u.check(); print("found:", u.available?.version.description ?? "nothing", u.state)
-                await u.install(); print("after install:", u.state); exit(0)
             case "macos": openSettings(.app(InstalledApp.systemID))
             case "app": openSettings(first.map { .app($0.id) } ?? .policy)
             default: openSettings(.policy)

@@ -270,7 +270,7 @@ final class AppModel: ObservableObject {
     }
 
     private func install(_ app: InstalledApp) {
-        guard phases[app.id] == nil, let url = records[app.id]?.downloadURL.flatMap(URL.init(string:)) else { return }
+        guard phases[app.id] == nil, !updater.restarting, let url = records[app.id]?.downloadURL.flatMap(URL.init(string:)) else { return }
         let silent = SilentInstall.isAvailable
         let wasRunning = (route(app) == .install || silent) && !running(app).isEmpty
         if wasRunning, !confirmQuit(app) { return }
