@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Tests and an ad hoc build. Needs no secrets and no cloud access.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.4.app
+          xcodebuild -version
+
+      - name: Test
+        run: swift test
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Verify the bundle
+        run: |
+          codesign --verify --deep --strict --verbose=2 "build/Old Hat.app"
+          jq -e 'length > 1000' "build/Old Hat.app/Contents/Resources/Sources.json"
+
+      # Paths from someone's own Mac tend to slip in through pasted output.
+      - name: Look for personal paths
+        run: |
+          if git grep -nIE '/Users/[A-Za-z0-9._-]+/' -- ':!.github/workflows/ci.yml'; then exit 1; fi
+          if strings -a "build/Old Hat.app/Contents/MacOS/OldHat" | grep -F '/Users/'; then exit 1; fi
