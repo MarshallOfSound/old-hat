@@ -6,3 +6,4 @@ build/
 *.cer
 *.pem
 *.tfvars
+.wrangler/

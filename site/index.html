@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Old Hat for Mac</title>
+<meta name="description" content="Old Hat makes you update your Mac apps. Keep yourself secure, don't fall out of date.">
+<meta property="og:title" content="Old Hat">
+<meta property="og:description" content="It makes you update your Mac apps. Keep yourself secure, don't fall out of date.">
+<meta property="og:url" content="https://oldhat.app/">
+<link rel="canonical" href="https://oldhat.app/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#1d1926);--ink:light-dark(#2b2636,#fbefd5);--soft:light-dark(#5d5470,#c9bfd6);--felt:#2b2636;--sheet:light-dark(#fffffff2,#2f2a3bf2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,.wide{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,60px);font-weight:800}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:8px}
+.band{padding:clamp(44px,7vw,96px) max(5vw,20px)}
+.in{width:100%;max-width:1120px;margin:auto}
+.sun{min-height:100svh;display:grid;align-items:center;background:linear-gradient(#ffd06b,#f0834a);color:var(--felt)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero p{font-size:20px;margin:20px 0 28px}
+.btn{display:inline-block;background:var(--felt);color:#fbefd5;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:99px}
+.btn:hover{background:#443b57}
+.hero .small{font-size:15px;margin:14px 0 0}
+.links{display:flex;gap:0 28px;flex-wrap:wrap;margin:22px 0 0!important}
+.links a{padding:10px 0}
+.stage{position:relative;display:grid;place-items:center;padding-top:126px}
+.stage svg{position:absolute;top:0;width:min(270px,68%);z-index:1}
+.dialog{width:min(350px,100%);background:var(--sheet);color:var(--ink);border-radius:34px;padding:112px 28px 24px;text-align:center;box-shadow:0 24px 60px #7a2d1255}
+.dialog .wide{font-size:23px;font-weight:750}
+.dialog p{margin:8px 0 0;font-size:16px;color:var(--soft)}
+.dialog span{display:block;border-radius:99px;padding:11px;margin-top:9px;font-weight:600;background:light-dark(#2b263612,#ffffff1c)}
+.dialog span.go{color:#fff;margin-top:20px;background:#c23531}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="sun band"><div class="in hero">
+<div>
+<h1>Old Hat makes you update your Mac apps</h1>
+<p>Keep yourself secure, don't fall out of date.</p>
+<a class="btn" href="https://github.com/MarshallOfSound/old-hat/releases">Download</a>
+<p class="small">Free beta for macOS 26 or later, Apple silicon</p>
+<p class="links"><a href="https://github.com/MarshallOfSound/old-hat">Source code</a> <a href="https://github.com/MarshallOfSound/old-hat/issues">Report a bug</a></p>
+</div>
+<div class="stage" role="img" aria-label="An Old Hat window that says: Update Sketchpad to open it. Version 4.1 to 4.3, due yesterday. Buttons: Update and Open, Open for 15 Minutes, Not Now.">
+<svg viewBox="180 225 664 560" aria-hidden="true"><defs><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="196" y1="0" x2="828" y2="0"><stop stop-color="#2B2636"/><stop offset=".5" stop-color="#544A6B"/><stop offset="1" stop-color="#2B2636"/></linearGradient></defs><g transform="rotate(-6.9 512 516)"><path fill="url(#f)" d="M196 652C330 812 694 812 828 652C740 632 284 632 196 652Z"/><path fill="url(#f)" d="M334 672C336 554 318 414 296 294C370 238 470 246 560 302C620 334 676 254 728 288C704 414 688 554 690 672C600 724 424 724 334 672Z"/><path fill="#D8433F" d="M328 572C440 616 584 616 697 572L692 670C600 724 424 724 332 670Z"/><g transform="translate(590 444) rotate(11.5)"><rect fill="#4FA09B" x="-62" y="-56" width="124" height="112" rx="14"/><path fill="none" stroke="#FBEFD5" stroke-width="12" stroke-linecap="round" d="M-38 -40V-72M-46 -38H-78M-38 40V72M46 -38H78M0 -40V-72M-46 0H-78M0 40V72M46 0H78M38 -40V-72M-46 38H-78M38 40V72M46 38H78"/></g></g></svg>
+<div class="dialog" aria-hidden="true"><div class="wide">Update Sketchpad to open it</div><p>4.1 → 4.3<br>Due yesterday</p><span class="go">Update and Open</span><span>Open for 15 Minutes</span><span>Not Now</span></div>
+</div>
+</div></main>
+</body>
+</html>
