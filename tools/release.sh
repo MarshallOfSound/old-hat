@@ -9,6 +9,8 @@
 #   SIGNING_CERT   the Developer ID certificate (.cer)
 #   KMS_KEY        projects/…/cryptoKeys/…/cryptoKeyVersions/N
 #   NOTARY_SECRET  projects/…/secrets/…/versions/N, holding the JSON notarize.sh expects
+#
+# APP_PROFILE and BLOCKER_PROFILE are optional: see sign.sh.
 set -euo pipefail
 : "${KMS_CODESIGN:?}" "${SIGNING_CERT:?}" "${KMS_KEY:?}" "${NOTARY_SECRET:?}"
 cd "$(dirname "$0")/.."

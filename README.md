@@ -50,9 +50,27 @@ their own updater, and anything without a usable download to its download page.
 
 ## Limits
 
-- Launches are stopped by ending the process as it starts. A true pre-launch veto needs Apple's
-  Endpoint Security entitlement. Quitting Old Hat turns enforcement off.
+- Normally a blocked app is closed as it starts, so it may appear for a moment, and quitting Old Hat turns
+  blocking off. See the next section for the stricter way.
 - Command-line tools aren't covered.
+
+## Stopping apps before they open
+
+**Stop apps before they open** turns on a small system extension that uses Apple's Endpoint Security. macOS asks it
+before starting a blocked app, so none of the app's code runs. It keeps working when Old Hat isn't open, and
+needs two approvals: the extension itself, and Full Disk Access, which macOS requires for this.
+
+It's built to fail safely:
+
+- macOS consults it only about apps with a deadline. Nothing else is ever held up.
+- A rule names one exact build by its code directory hash, so an updated app opens straight away.
+- It refuses rules for anything that's part of macOS or isn't inside an app.
+- If it stops responding, apps open.
+- It takes rules only from Old Hat, checked by code signature, and each user's rules apply only to them.
+
+It's included only in builds signed with two Developer ID provisioning profiles: `app.oldhat.mac` with System
+Extension, and `app.oldhat.mac.blocker` with Endpoint Security, which Apple has to approve. Without them
+the setting doesn't appear.
 
 ## Building
 
@@ -72,7 +90,8 @@ Old Hat checks this repository's releases every four hours. It installs a new on
 and signed by the same developer, and reopens itself when no window is open.
 
 The workflow needs a `release` environment with these secrets: `SIGNING_CERTIFICATE`, `KMS_KEY_VERSION`,
-`WORKLOAD_IDENTITY_PROVIDER` and `NOTARY_SECRET`. To make a signed build without publishing, see `tools/release.sh`.
+`WORKLOAD_IDENTITY_PROVIDER` and `NOTARY_SECRET`. `APP_PROFILE` and `BLOCKER_PROFILE` (base64) are optional and
+add the extension described above. To make a signed build without publishing, see `tools/release.sh`.
 
 ## Refreshing Sources.json
 

@@ -37,4 +37,4 @@ jobs:
       - name: Look for personal paths
         run: |
           if git grep -nIE '/Users/[A-Za-z0-9._-]+/' -- ':!.github/workflows/ci.yml'; then exit 1; fi
-          if strings -a "build/Old Hat.app/Contents/MacOS/OldHat" | grep -F '/Users/'; then exit 1; fi
+          if find "build/Old Hat.app" -type f -path '*/MacOS/*' -exec strings -a {} + | grep -F '/Users/'; then exit 1; fi

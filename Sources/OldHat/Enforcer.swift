@@ -24,7 +24,11 @@ final class Enforcer {
         model.onInstalled = { [weak self] id in
             guard let self, windows[id] != nil else { return }
             close(id)
-            if let app = model.apps.first(where: { $0.id == id }) { NSWorkspace.shared.openApplication(at: app.url, configuration: .init()) }
+            if let app = model.apps.first(where: { $0.id == id }) { model.open(app) }
+        }
+        model.blocker.onBlocked = { [weak self] id in
+            guard let self, let app = model.apps.first(where: { $0.id == id }) else { return }
+            show(app)
         }
         // Without this, App Nap delays launch notifications while Old Hat sits idle.
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Watching for app launches")
@@ -120,7 +124,7 @@ final class Enforcer {
 
     private func openToUpdate(_ app: InstalledApp) {
         model.grantPass(app.id)
-        NSWorkspace.shared.openApplication(at: app.url, configuration: .init())
+        model.open(app)
     }
 }
 
